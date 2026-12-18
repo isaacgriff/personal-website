@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX | Racing Simulator</title>
+<style>
+:root {
+    --bg: #0b0d10;
+    --panel: #15191f;
+    --muted: #929ba7;
+    --white: #f4f6f8;
+    --accent: #d8dce2;
+    --red: #e44c4c;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--white);
+    font-family: Arial, Helvetica, sans-serif;
+}
+header {
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #292e35;
+}
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 5px;
+}
+.logo span { color: var(--red); }
+header a, .back {
+    color: #b9c0c9;
+    text-decoration: none;
+    font-size: 13px;
+}
+main {
+    width: min(1150px, 90%);
+    margin: 45px auto;
+}
+.eyebrow {
+    color: var(--red);
+    letter-spacing: 3px;
+    font-size: 11px;
+    font-weight: bold;
+}
+h1 {
+    font-size: clamp(35px, 6vw, 64px);
+    margin: 12px 0;
+    letter-spacing: -2px;
+}
+.intro { color: var(--muted); line-height: 1.7; }
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 22px;
+    margin-top: 35px;
+}
+.panel {
+    background: var(--panel);
+    border: 1px solid #292e35;
+    border-radius: 13px;
+    padding: 25px;
+}
+.panel h2 {
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 0;
+}
+label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 20px 0 8px;
+}
+select {
+    width: 100%;
+    padding: 14px;
+    background: #0c1015;
+    color: white;
+    border: 1px solid #363d47;
+    border-radius: 7px;
+    font-size: 14px;
+}
+.car-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+}
+.stat {
+    background: #0d1116;
+    padding: 15px;
+    border-radius: 8px;
+}
+.stat strong {
+    display: block;
+    font-size: 24px;
+    margin-top: 6px;
+}
+.stat small {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+.track {
+    margin-top: 20px;
+    background: linear-gradient(135deg, #20262d, #101419);
+    border: 1px solid #333b45;
+    border-radius: 13px;
+    padding: 25px;
+}
+.track-top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+.lane {
+    height: 45px;
+    background: #303740;
+    margin-top: 18px;
+    border-radius: 5px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 2px dashed #929ba7;
+}
+.car-marker {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    font-size: 25px;
+    transition: left .05s linear;
+}
+.finish-line {
+    position: absolute;
+    right: 2px;
+    height: 100%;
+    width: 7px;
+    background: repeating-linear-gradient(0deg, white 0 5px, #111 5px 10px);
+}
+.dashboard {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+}
+.gauge {
+    background: #0d1116;
+    padding: 18px;
+    border-radius: 9px;
+}
+.gauge small {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+.gauge strong {
+    display: block;
+    font-size: clamp(23px, 4vw, 38px);
+    margin-top: 7px;
+}
+.unit { font-size: 11px; color: var(--muted); }
+.controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+}
+button {
+    padding: 17px 12px;
+    border: 0;
+    border-radius: 7px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-size: 12px;
+}
+.start { background: var(--white); color: #101419; width: 100%; margin-top: 15px; }
+.accelerate { background: var(--red); color: white; touch-action: none; user-select: none; }
+.brake { background: #343c46; color: white; touch-action: none; user-select: none; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.status {
+    margin-top: 18px;
+    min-height: 48px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.result {
+    display: none;
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 8px;
+    background: #202a27;
+    border: 1px solid #456457;
+}
+.result strong { font-size: 20px; }
+footer {
+    border-top: 1px solid #292e35;
+    margin-top: 65px;
+    padding: 25px 7%;
+    color: var(--muted);
+    font-size: 12px;
+}
+@media(max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    .dashboard { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media(max-width: 480px) {
+    main { margin-top: 30px; }
+    .panel { padding: 18px; }
+    .dashboard { gap: 6px; }
+    .gauge { padding: 12px 8px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">APEX<span>.</span></div>
+    <a href="scratch.html">← BACK TO AUTOMOTIVE PERSPECTIVE</a>
+</header>
+
+<main>
+    <div class="eyebrow">VIRTUAL PERFORMANCE EXPERIENCE</div>
+    <h1>THE RACING SIMULATOR.</h1>
+    <p class="intro">
+        Choose your machine. Line up against an AI rival.
+        Take on the quarter-mile and see what your car can do.
+    </p>
+
+    <div class="layout">
+        <section class="panel">
+            <h2>01 / Choose Your Vehicle</h2>
+            <label for="carSelect">SELECT YOUR CAR</label>
+            <select id="carSelect">
+                <option value="gt3">Porsche 911 GT3 RS</option>
+                <option value="nevera">Rimac Nevera</option>
+                <option value="roadster">Tesla Roadster</option>
+                <option value="rs7">Audi RS7</option>
+                <option value="m3">BMW M3 Competition</option>
+                <option value="f8">Ferrari F8 Tributo</option>
+                <option value="laf">Ferrari LaFerrari</option>
+                <option value="sto">Lamborghini Huracán STO</option>
+                <option value="aventador">Lamborghini Aventador</option>
+                <option value="pagani">Pagani Utopia</option>
+                <option value="720s">McLaren 720S</option>
+            </select>
+
+            <div class="car-stats">
+                <div class="stat"><small>POWER</small><strong id="power">518</strong><small id="powerCaption">HP · GAME VALUE</small></div>
+                <div class="stat"><small>TOP SPEED</small><strong id="topSpeed">184</strong><small id="topSpeedCaption">MPH · GAME VALUE</small></div>
+                <div class="stat"><small>0–60 MPH</small><strong id="zeroToSixty">3.0</strong><small id="zeroToSixtyCaption">SECONDS · GAME VALUE</small></div>
+                <div class="stat"><small>DRIVE</small><strong id="drive">RWD</strong><small>DRIVETRAIN</small></div>
+            </div>
+            <button class="start" id="startButton">START RACE</button>
+            <div class="status" id="status">
+                Select your car, then press Spacebar to start and accelerate.
+            </div>
+            <div class="result" id="result">
+                <strong id="resultTitle">RACE COMPLETE</strong>
+                <p id="resultDetails"></p>
+                <button class="start" id="againButton">RACE AGAIN</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>02 / The Quarter-Mile</h2>
+            <div class="track">
+                <div class="track-top">
+                    <span>YOUR LANE</span><span>FINISH: 402 METERS</span>
+                </div>
+                <div class="lane">
+                    <span class="car-marker" id="playerCar">🏎️</span>
+                    <div class="finish-line"></div>
+                </div>
+                <div class="track-top" style="margin-top:22px">
+                    <span>AI RIVAL</span><span id="rivalLabel">READY</span>
+                </div>
+                <div class="lane">
+                    <span class="car-marker" id="rivalCar">🏁</span>
+                    <div class="finish-line"></div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="gauge">
+                    <small>SPEED</small>
+                    <strong id="speed">0</strong>
+                    <span class="unit">MPH</span>
+                </div>
+                <div class="gauge">
+                    <small>RPM</small>
+                    <strong id="rpm">900</strong>
+                    <span class="unit">REV/MIN</span>
+                </div>
+                <div class="gauge">
+                    <small>GEAR</small>
+                    <strong id="gear">N</strong>
+                    <span class="unit">AUTO</span>
+                </div>
+            </div>
+
+            <div class="gauge" style="margin-top:12px">
+                <small>RACE DISTANCE</small>
+                <strong id="distance">0 <span class="unit">/ 402 M</span></strong>
+                <div style="height:6px;background:#303740;border-radius:5px;margin-top:12px;overflow:hidden">
+                    <div id="progress" style="height:100%;width:0%;background:#e44c4c"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="accelerate" id="accelerateButton" disabled>HOLD TO ACCELERATE</button>
+                <button class="brake" id="brakeButton" disabled>BRAKE</button>
+            </div>
+            <p class="status">Press Spacebar to start and accelerate. Hold it to keep accelerating; release it or use the brake to manage your speed.</p>
+        </section>
+    </div>
+</main>
+
+<footer>
+    APEX RACING SIMULATOR · A VIRTUAL AUTOMOTIVE EXPERIENCE
+</footer>
+
+<script>
+const cars = {
+    gt3: { name:"Porsche 911 GT3 RS", hp:518, top:184, zero:3.0, drive:"RWD", acceleration:1.00 },
+    nevera: { name:"Rimac Nevera", hp:1914, top:258, zero:1.74, drive:"AWD", acceleration:1.30 },
+    roadster: { name:"Tesla Roadster", hp:null, top:250, topText:"250+", zero:.9, drive:"AWD", acceleration:3.51, teslaSpecs:true },
+    rs7: { name:"Audi RS7", hp:621, top:190, zero:3.3, drive:"AWD", acceleration:1.02 },
+    m3: { name:"BMW M3 Competition", hp:503, top:180, zero:3.4, drive:"AWD", acceleration:.94 },
+    f8: { name:"Ferrari F8 Tributo", hp:710, top:211, zero:2.9, drive:"RWD", acceleration:1.13 },
+    laf: { name:"Ferrari LaFerrari", hp:950, top:217, zero:2.6, drive:"RWD", acceleration:1.22 },
+    sto: { name:"Lamborghini Huracán STO", hp:631, top:192, zero:3.0, drive:"RWD", acceleration:1.06 },
+    aventador: { name:"Lamborghini Aventador", hp:769, top:217, zero:2.8, drive:"AWD", acceleration:1.17 },
+    pagani: { name:"Pagani Utopia", hp:852, top:217, zero:2.8, drive:"RWD", acceleration:1.18 },
+    "720s": { name:"McLaren 720S", hp:710, top:212, zero:2.8, drive:"RWD", acceleration:1.16 }
+};
+
+const $ = id => document.getElementById(id);
+let car = cars.gt3;
+let speed = 0;
+let distance = 0;
+let rivalDistance = 0;
+let rpm = 900;
+let gear = 1;
+let running = false;
+let throttle = false;
+let braking = false;
+let raceStart = 0;
+let lastFrame = 0;
+let animation = null;
+let raceTime = 0;
+const finish = 402;
+const rivalSpeed = 103;
+
+function updateCar() {
+    car = cars[$("carSelect").value];
+    $("power").textContent = car.hp ?? "N/A";
+    $("powerCaption").textContent = car.hp == null ? "HP · NOT PUBLISHED" : "HP · GAME VALUE";
+    $("topSpeed").textContent = car.topText || car.top;
+    $("topSpeedCaption").textContent = car.teslaSpecs ? "MPH · TESLA CLAIM" : "MPH · GAME VALUE";
+    $("zeroToSixty").textContent = car.zero.toFixed(1);
+    $("zeroToSixtyCaption").textContent = car.teslaSpecs ? "SECONDS · TESLA CLAIM" : "SECONDS · GAME VALUE";
+    $("drive").textContent = car.drive;
+}
+
+$("carSelect").addEventListener("change", updateCar);
+
+function resetRace() {
+    if (animation) cancelAnimationFrame(animation);
+    running = false;
+    throttle = false;
+    braking = false;
+    speed = 0;
+    distance = 0;
+    rivalDistance = 0;
+    rpm = 900;
+    gear = 1;
+    raceTime = 0;
+    $("speed").textContent = "0";
+    $("rpm").textContent = "900";
+    $("gear").textContent = "N";
+    $("distance").innerHTML = '0 <span class="unit">/ 402 M</span>';
+    $("progress").style.width = "0%";
+    $("playerCar").style.left = "0%";
+    $("rivalCar").style.left = "0%";
+    $("rivalLabel").textContent = "READY";
+    $("result").style.display = "none";
+    $("accelerateButton").disabled = true;
+    $("brakeButton").disabled = true;
+    $("startButton").disabled = false;
+}
+
+function startRace() {
+    resetRace();
+    updateCar();
+    $("startButton").disabled = true;
+    $("status").textContent = "3... 2... 1... GO! Hold Spacebar to accelerate!";
+    $("accelerateButton").disabled = false;
+    $("brakeButton").disabled = false;
+    running = true;
+    raceStart = performance.now();
+    lastFrame = raceStart;
+    animation = requestAnimationFrame(gameLoop);
+}
+
+function gameLoop(now) {
+    if (!running) return;
+    const dt = Math.min((now - lastFrame) / 1000, .05);
+    lastFrame = now;
+    raceTime = (now - raceStart) / 1000;
+
+    if (throttle) {
+        speed += (19 * car.acceleration) * dt;
+    } else {
+        speed -= 3.5 * dt;
+    }
+    if (braking) speed -= 34 * dt;
+    speed = Math.max(0, Math.min(speed, car.top));
+
+    const metersPerSecond = speed * .44704;
+    distance += metersPerSecond * dt;
+    rivalDistance += rivalSpeed * .44704 * dt;
+
+    gear = Math.max(1, Math.min(7, Math.floor(speed / 28) + 1));
+    rpm = Math.round(900 + (speed / car.top) * 6200);
+    if (gear > 1) rpm = Math.round(rpm * (1 - ((gear - 1) * .035)));
+    if (speed < 1) rpm = 900;
+
+    $("speed").textContent = Math.round(speed);
+    $("rpm").textContent = rpm.toLocaleString();
+    $("gear").textContent = speed < 1 ? "N" : gear;
+    $("distance").innerHTML = Math.min(Math.round(distance), finish) + ' <span class="unit">/ 402 M</span>';
+    $("progress").style.width = Math.min(distance / finish * 100, 100) + "%";
+    $("playerCar").style.left = Math.min(distance / finish * 94, 94) + "%";
+    $("rivalCar").style.left = Math.min(rivalDistance / finish * 94, 94) + "%";
+    $("rivalLabel").textContent = Math.min(Math.round(rivalDistance), finish) + " M";
+
+    if (distance >= finish || rivalDistance >= finish) {
+        if (distance >= finish) endRace(true);
+        else endRace(false);
+        return;
+    }
+    animation = requestAnimationFrame(gameLoop);
+}
+
+function endRace(playerWon) {
+    running = false;
+    throttle = false;
+    braking = false;
+    $("accelerateButton").disabled = true;
+    $("brakeButton").disabled = true;
+    $("startButton").disabled = false;
+    $("result").style.display = "block";
+    $("resultTitle").textContent = playerWon ? "YOU WIN!" : "RACE FINISHED";
+    $("resultDetails").textContent = playerWon
+        ? car.name + " completed the quarter-mile in " + raceTime.toFixed(2) + " seconds. You beat the AI rival!"
+        : "The AI rival reached the finish first. Your race time was " + raceTime.toFixed(2) + " seconds. Give it another shot!";
+    $("status").textContent = "Race complete. Ready for another run?";
+}
+
+$("startButton").addEventListener("click", startRace);
+$("againButton").addEventListener("click", startRace);
+
+document.addEventListener("keydown", event => {
+    if (event.code !== "Space") return;
+    if (event.target instanceof HTMLElement && event.target.closest("select, input, textarea, [contenteditable='true']")) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (!running) startRace();
+    throttle = true;
+});
+
+document.addEventListener("keyup", event => {
+    if (event.code === "Space") throttle = false;
+});
+
+window.addEventListener("blur", () => {
+    throttle = false;
+});
+
+const accel = $("accelerateButton");
+accel.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (running) throttle = true;
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(event => {
+    accel.addEventListener(event, () => throttle = false);
+});
+
+const brake = $("brakeButton");
+brake.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (running) braking = true;
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(event => {
+    brake.addEventListener(event, () => braking = false);
+});
+
+updateCar();
+</script>
+</body>
+</html>
+
